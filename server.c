@@ -40,20 +40,51 @@ int main() {
 
     struct sockaddr_storage their_addr;
     socklen_t addr_size = sizeof(their_addr);
-    int client_fd = accept(sockfd, (struct sockaddr *)&their_addr, &addr_size);
-    // client_fd: client file descripter, used to identify an open source like file, socket, etc.
-    if (client_fd < 0) {
-        perror("Accept Error");
-        exit(-1);
-    }
-
-    printf("Client connected: %d\n", client_fd);
+    
     
     while (1){
         // Some kind of request must be received here
+        int client_fd = accept(sockfd, (struct sockaddr *)&their_addr, &addr_size);
+        // client_fd: client file descripter, used to identify an open source like file, socket, etc.
+        if (client_fd <= 0) {
+            if (client_fd < 0) {
+                perror("Accept Error");
+            }
+            close(client_fd);
+            continue;
+        }
+
+        printf("Client connected: %d\n", client_fd);
         printf("Waiting for request ... \n");
-        sleep(1);
+        
+
+        // RECEIVE REQUEST
+        char buffer[1000];
+        int request_result = recv(client_fd, &buffer, sizeof(buffer)-1, 0);
+        if (request_result < 0) {
+            perror("Could not receive request.");
+            continue;
+        }
+
+        buffer[request_result] = '\0';
+        printf("Received data: %s\n", buffer);
+
+        char response[] =
+            "HTTP/1.1 200 OK\r\n"
+            "Content-Type: text/plain\r\n"
+            "Content-Length: 11\r\n"
+            "Connection: close\r\n"
+            "\r\n"
+            "Hello Doruk";
+
+        // SEND RESPONSE
+        int send_result = send(client_fd, response, sizeof(response)-1, 0);
+        // sockfd = listening socket, accepts incoming connections
+        // client_fd = connetced socket, exchanges data with the client
+
+        printf("Send Result: %d\n", send_result);
+        
+        close(client_fd);
+        break;
     }
-
-
 }
