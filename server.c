@@ -4,14 +4,16 @@
 #include <stdlib.h>
 #include <sys/types.h>
 #include <netdb.h>
+#include <time.h>
 
 int main() {
 
     struct addrinfo hints = {0}, *res;
+    // Requirement Initialization
     hints.ai_family = AF_INET; // IPv4
     hints.ai_socktype = SOCK_STREAM; // TCP
     hints.ai_flags = AI_PASSIVE; // Prepares an address suitable for binding server socket
-    getaddrinfo(NULL, "8081", &hints, &res); // makes res point to the address information that matches the requirement in hints 
+    getaddrinfo(NULL, "8083", &hints, &res); // makes res point to the address information that matches the requirement in hints 
 
     // socket(domain, type, protocol): creates an endpoint for network communication
     // We are using domain = AF_INET -- IPv4, type = SOCK_STREAM -- it is used for TCP, protocol = 0 to adapt according to the request.
@@ -54,13 +56,21 @@ int main() {
             continue;
         }
 
+        // sockfd = listening socket, accepts incoming connections
+        // client_fd = connetced socket, exchanges data with the client
+
         printf("Client connected: %d\n", client_fd);
         printf("Waiting for request ... \n");
         
+        struct timespec start, end;
 
         // RECEIVE REQUEST
         char buffer[1000];
         int request_result = recv(client_fd, &buffer, sizeof(buffer)-1, 0);
+        
+        // get start time
+        clock_gettime(CLOCK_MONOTONIC, &start);
+
         if (request_result < 0) {
             perror("Could not receive request.");
             continue;
@@ -79,12 +89,16 @@ int main() {
 
         // SEND RESPONSE
         int send_result = send(client_fd, response, sizeof(response)-1, 0);
-        // sockfd = listening socket, accepts incoming connections
-        // client_fd = connetced socket, exchanges data with the client
+        
+        // get end time
+        clock_gettime(CLOCK_MONOTONIC, &end);
+        // calculate elapsed time
+        double elapsed = (end.tv_sec - start.tv_sec)
+                    + (end.tv_nsec - start.tv_nsec) / 1e9;
+
+        printf("Elapsed time: %.3f ms\n", elapsed * 1000);
 
         printf("Send Result: %d\n", send_result);
         
-        close(client_fd);
-        break;
     }
 }
