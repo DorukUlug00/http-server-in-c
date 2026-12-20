@@ -11,7 +11,7 @@ int main() {
     hints.ai_family = AF_INET; // IPv4
     hints.ai_socktype = SOCK_STREAM; // TCP
     hints.ai_flags = AI_PASSIVE; // Prepares an address suitable for binding server socket
-    getaddrinfo(NULL, "8080", &hints, &res); // makes res point to the address information that matches the requirement in hints 
+    getaddrinfo(NULL, "8081", &hints, &res); // makes res point to the address information that matches the requirement in hints 
 
     // socket(domain, type, protocol): creates an endpoint for network communication
     // We are using domain = AF_INET -- IPv4, type = SOCK_STREAM -- it is used for TCP, protocol = 0 to adapt according to the request.
@@ -26,6 +26,28 @@ int main() {
 
     printf("Bind result is: %d\n", bind_result);
 
+    if (bind_result < 0) {
+        perror("Bind error");
+        exit(EXIT_FAILURE);
+    }
+
+    int listen_result = listen(sockfd, 20);
+
+    if (listen_result < 0) {
+        perror("Listen error");
+        exit(-1);
+    }
+
+    struct sockaddr_storage their_addr;
+    socklen_t addr_size = sizeof(their_addr);
+    int client_fd = accept(sockfd, (struct sockaddr *)&their_addr, &addr_size);
+    // client_fd: client file descripter, used to identify an open source like file, socket, etc.
+    if (client_fd < 0) {
+        perror("Accept Error");
+        exit(-1);
+    }
+
+    printf("Client connected: %d\n", client_fd);
     
     while (1){
         // Some kind of request must be received here
