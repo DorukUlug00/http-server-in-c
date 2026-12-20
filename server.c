@@ -2,21 +2,27 @@
 #include <unistd.h>
 #include <sys/socket.h>
 #include <stdlib.h>
+#include <sys/types.h>
+#include <netdb.h>
 
 int main() {
 
+    struct addrinfo hints = {0}, *res;
+    hints.ai_family = AF_INET; // IPv4
+    hints.ai_socktype = SOCK_STREAM; // TCP
+    hints.ai_flags = AI_PASSIVE; // Prepares an address suitable for binding server socket
+    getaddrinfo(NULL, "8080", &hints, &res);
+
     // socket(domain, type, protocol): creates an endpoint for network communication
     // We are using domain = AF_INET -- IPv4, type = SOCK_STREAM -- it is used for TCP, protocol = 0 to adapt according to the request.
-    int sockfd = socket(AF_INET, SOCK_STREAM, 0);
+    int sockfd = socket(res->ai_family, res->ai_socktype, res->ai_protocol);
     if (sockfd < 0) {
         perror("Socket error");
         exit(-1);
     }
 
-    struct sockaddr addr;
-
     // bind function associates the socket with a local IP address and port
-    int bind_result = bind(sockfd, &addr, sizeof(struct sockaddr));
+    int bind_result = bind(sockfd, res->ai_addr, res->ai_addrlen);
 
     printf("Bind result is: %d\n", bind_result);
 
