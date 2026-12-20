@@ -11,7 +11,7 @@ int main() {
     hints.ai_family = AF_INET; // IPv4
     hints.ai_socktype = SOCK_STREAM; // TCP
     hints.ai_flags = AI_PASSIVE; // Prepares an address suitable for binding server socket
-    getaddrinfo(NULL, "8080", &hints, &res);
+    getaddrinfo(NULL, "8080", &hints, &res); // makes res point to the address information that matches the requirement in hints 
 
     // socket(domain, type, protocol): creates an endpoint for network communication
     // We are using domain = AF_INET -- IPv4, type = SOCK_STREAM -- it is used for TCP, protocol = 0 to adapt according to the request.
